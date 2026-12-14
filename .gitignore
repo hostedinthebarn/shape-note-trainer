@@ -4,3 +4,6 @@ node_modules/
 # prototypes live on their own prototype/* branches; their local reports are personal data
 prototypes/
 .wrangler/
+# Playwright output (SW-147): screenshots are looked at, not committed
+test-results/
+playwright-report/

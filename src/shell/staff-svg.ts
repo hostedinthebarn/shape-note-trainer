@@ -29,6 +29,12 @@ export interface StaffSvg {
 }
 
 const f = (n: number) => Number(n.toFixed(2));
+/** Half the height of a notehead, in staff spaces (a head is one space tall). */
+const HEAD_HALF_H = 0.5;
+/** Clear space between the lowest drawn thing and the top of a marker letter, in staff spaces. */
+const MARK_GAP = 0.6;
+/** Cap height of the 11px marker font (.mk in practice/index.html), in pixels, rounded up. */
+const MARK_CAP_PX = 9;
 
 export function staffSvg(layout: StaffLayout, o: SvgOptions): StaffSvg {
   const sp = o.sp, padTop = o.padTop ?? 5, padBottom = o.padBottom ?? 5;
@@ -53,11 +59,15 @@ export function staffSvg(layout: StaffLayout, o: SvgOptions): StaffSvg {
     for (const l of sys.lines) add(l.note, line(l, s));
     for (const g of sys.glyphs) add(g.note, glyph(g, s));
     for (const [i, html] of byNote) parts.push(`<g class="note ${o.classOf?.(i) ?? ""}" data-i="${i}">${html.join("")}</g>`);
-    // Second cue besides colour (SW-54): a letter under helped and skipped notes.
+    // Second cue besides colour (SW-54): a letter under helped and skipped notes. The letters sit
+    // in one row below everything drawn in the system (staff, ledger lines, stems, heads), so no
+    // line can run through one (SW-147: at the old fixed offset below the head they did).
+    const below = Math.max(4, ...sys.lines.map((l) => Math.max(l.y1, l.y2)), ...layout.anchors.filter((a) => a.system === s).map((a) => a.y + HEAD_HALF_H));
+    const markY = Math.min(Y(below, s) + MARK_GAP * sp + MARK_CAP_PX, (s + 1) * sysH * sp - 1);
     layout.anchors.forEach((a, i) => {
       if (a.system !== s) return;
       const c = o.classOf?.(i) ?? "";
-      if (c === "helped" || c === "skipped") parts.push(`<text class="mk ${c}" x="${X(a.x)}" y="${f(Y(a.y, s) + 2.6 * sp)}">${c === "helped" ? "H" : "✕"}</text>`);
+      if (c === "helped" || c === "skipped") parts.push(`<text class="mk ${c}" x="${X(a.x)}" y="${f(markY)}">${c === "helped" ? "H" : "✕"}</text>`);
     });
   });
   return {

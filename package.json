@@ -8,6 +8,11 @@
     "build": "node --no-warnings build.mjs",
     "dev": "node --no-warnings build.mjs && node dev/serve.mjs",
     "deploy": "npm test && npm run build && npx --yes wrangler@4.149.0 deploy && node scripts/verify.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "test:e2e": "playwright test --workers=1",
+    "test:colour": "node scripts/delta-e.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }
