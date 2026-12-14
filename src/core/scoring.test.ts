@@ -240,7 +240,7 @@ test("listening: no voiced reading in the last 200 ms", () => {
 });
 
 test("pure: step never changes its input state, and the state is plain data", () => {
-  const deepFreeze = (o: any): any => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); for (const k of Object.keys(o)) deepFreeze(o[k]); } return o; };
+  const deepFreeze = <T,>(o: T): T => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); for (const k of Object.keys(o) as (keyof T)[]) deepFreeze(o[k]); } return o; };
   const ev: ScoringEvent[] = [...sing(0, 0, 400), { type: "toneStart", t: 410 }, { type: "toneEnd", t: 900 }, { type: "hint", t: 950 }, ...sing(200, 1100, 1500), { type: "skip", t: 1600 }];
   let s = init({ steps: [0, 1, 2, 3], doHz: C3, strict: false }, 0);
   for (const e of ev) {

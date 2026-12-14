@@ -9,7 +9,7 @@ export function generateMelody(settings: LevelSettings, rand: () => number): Mel
   
   for (let attempt = 0; attempt < 1000; attempt++) {
     // Step 1: Rhythm
-    const bars: number[][] = [];
+    const bars: (readonly number[])[] = [];
     let totalNotes = 0;
     for (let bar = 0; bar < 3; bar++) {
       const pattern = settings.rhythms[Math.floor(rand() * settings.rhythms.length)];

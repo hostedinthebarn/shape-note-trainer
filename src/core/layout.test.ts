@@ -5,7 +5,7 @@ import {
   HEAD_W, STEM_LEN, CLEF_X, KEY_X, KEY_STEP, KEY_GAP, BAR_GAP, THICK, NOTE_WIDTH, CODE, ANCHORS,
 } from "./layout.ts";
 import type { StaffLayout, Line, Glyph } from "./layout.ts";
-import { staffPosition, keySignature, yOf } from "./staff.ts";
+import { staffPosition, yOf } from "./staff.ts";
 import type { Key, Melody } from "../types.ts";
 
 const key = (tonic: Key["tonic"], accidental: Key["accidental"], sharps: number, flats: number, doMidi: number): Key => ({ tonic, accidental, sharps, flats, doMidi });
@@ -14,8 +14,6 @@ const C5 = key("C", 0, 0, 0, 72);
 const A3 = key("A", 0, 3, 0, 57);
 const D4 = key("D", 0, 2, 0, 62);
 const Bb3 = key("B", -1, 0, 2, 58);
-const Eb3 = key("E", -1, 0, 3, 51);
-const Fs4 = key("F", 1, 6, 0, 66);
 
 const close = (a: number, b: number, what: string, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${what}: expected ${b}, got ${a}`);
 const heads = (l: StaffLayout, s = 0) => l.systems[s].glyphs.filter((g) => g.kind === "head");

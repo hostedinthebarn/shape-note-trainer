@@ -97,7 +97,7 @@ export function step(state: ScoringState, event: ScoringEvent): ScoringState {
   }
   
   if (event.type === "skip") {
-    const newResults = [...newState.results, { outcome: "skipped", cents: null, settleMs: null }];
+    const newResults = [...newState.results, { outcome: "skipped" as const, cents: null, settleMs: null }];
     const newNoteIndex = newState.noteIndex + 1;
     const isDone = newNoteIndex >= newState.config.steps.length;
     
@@ -198,24 +198,9 @@ export function view(state: ScoringState): LiveView {
     const targetCents = 100 * (12 * Math.floor(step / 7) + MAJOR_SEMITONES[((step % 7) + 7) % 7]);
     const x = (((targetCents + m) % 1200) + 1200) % 1200 / 100;
     
-    let nearestIndex = 0;
-    let minDist = Math.abs(x - MAJOR_SEMITONES[0]);
-    
-    for (let i = 1; i < MAJOR_SEMITONES.length; i++) {
-      const dist = Math.abs(x - MAJOR_SEMITONES[i]);
-      if (dist < minDist) {
-        minDist = dist;
-        nearestIndex = i;
-      }
-    }
-    
-    // Check tie case: if it's exactly halfway, prefer the lower degree
-    // But since we're iterating from 0, and we found the minimum distance,
-    // we already have the correct index for this case.
-    
     const candidates = [...MAJOR_SEMITONES, 12];
-    nearestIndex = 0;
-    minDist = Math.abs(x - candidates[0]);
+    let nearestIndex = 0;
+    let minDist = Math.abs(x - candidates[0]);
     
     for (let i = 1; i < candidates.length; i++) {
       const dist = Math.abs(x - candidates[i]);

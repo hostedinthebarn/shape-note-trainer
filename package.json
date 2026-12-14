@@ -8,6 +8,16 @@
     "build": "node --no-warnings build.mjs",
     "dev": "node --no-warnings build.mjs && node dev/serve.mjs",
     "deploy": "npm test && npm run build && npx --yes wrangler@4.149.0 deploy && node scripts/verify.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "npm run typecheck && eslint . --max-warnings 0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
   }
 }
