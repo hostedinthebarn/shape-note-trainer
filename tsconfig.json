@@ -1,0 +1,19 @@
+{
+  // Typecheck only (npm run lint). Node runs the .ts files directly by stripping types, so the
+  // code keeps to erasable syntax and imports with .ts extensions; nothing is emitted.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["packets"]
+}

@@ -79,7 +79,6 @@ export function detectPitch(samples: Float32Array, sampleRate: number, clarityGa
   // Find key maxima
   const keyMaxima: { lag: number; value: number }[] = [];
   let inPositiveRegion = false;
-  let regionStart = 0;
   let maxInRegion = -Infinity;
   let maxLagInRegion = 0;
   
@@ -87,7 +86,6 @@ export function detectPitch(samples: Float32Array, sampleRate: number, clarityGa
     if (!inPositiveRegion && n[tau] > 0) {
       // Start of positive region
       inPositiveRegion = true;
-      regionStart = tau;
       maxInRegion = -Infinity;
       maxLagInRegion = 0;
     } else if (inPositiveRegion && n[tau] <= 0) {

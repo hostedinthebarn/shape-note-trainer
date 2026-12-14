@@ -61,13 +61,13 @@ async function setBall(page: Page, kind: "in" | "sharp" | "flat") {
 }
 
 /** The summary screen: a mix of unaided, helped and skipped notes, some of them off the staff. */
-async function showSummary(page: Page, clef: string, doMidi: number) {
+async function showSummary(page: Page, clef: string, doMidi: number, outcomes = ["unaided", "helped", "skipped", "unaided", "helped", "skipped", "unaided", "unaided"]) {
   await page.evaluate(`(async () => {
     const { keyForDo } = await import("/js/core/keys.js");
     const { S, go } = window.__snt;
     const exercise = ${exerciseJs(clef, doMidi, [0, -3, -2, 2, 4, 7, 5, 0])};
     const r = (outcome) => ({ outcome, cents: outcome === "skipped" ? null : -8, settleMs: outcome === "skipped" ? null : 900 });
-    const results = ["unaided", "helped", "skipped", "unaided", "helped", "skipped", "unaided", "unaided"].map(r);
+    const results = ${JSON.stringify(outcomes)}.map(r);
     S.last = { attempt: { exercise, results, strict: false, finishedAt: "2026-12-14T00:00:00.000Z" }, streak: 0, suggestUp: false };
     go("summary");
   })()`);
@@ -116,7 +116,7 @@ for (const scheme of SCHEMES) for (const mode of MODES) {
         mark: getComputedStyle(el, "::after").content.replace(/["']/g, ""),
         scale: getComputedStyle(el.querySelector("svg")!).transform,
       })));
-      const sig = (c: (typeof cues)[number]) => (c.cls ? `${c.cls}|${c.mark}|${c.scale}` : `pending|${c.mark}|${c.scale}`);
+      const sig = (c: (typeof cues)[number]) => `${c.mark}|${c.scale}`; // never the class: that isn't visible
       const states = new Map(cues.map((c) => [c.cls || "pending", sig(c)]));
       expect([...states.keys()].sort()).toEqual(["cur", "done", "helped", "pending", "skipped"]);
       expect(new Set(states.values()).size, "each strip state needs its own marker or size").toBe(5);
@@ -188,6 +188,17 @@ const COLLISION = `(() => {
   return hits;
 })()`;
 
+// The markers' boxes against every notehead: a head is one staff space tall, so its centre is enough.
+const HEAD_COLLISION = `(() => {
+  const hits = [];
+  for (const svg of document.querySelectorAll("svg.staff")) {
+    const marks = [...svg.querySelectorAll("text.mk")].map((t) => +t.getAttribute("y") - 9);
+    const heads = [...svg.querySelectorAll("g.note text.g")].map((t) => +t.getAttribute("y") + +t.getAttribute("font-size") / 8);
+    for (const m of marks) for (const h of heads) if (h > m && h - m < 20) hits.push("marker top " + m.toFixed(1) + " is above a notehead's foot at " + h.toFixed(1));
+  }
+  return hits;
+})()`;
+
 for (const width of [320, 390, 520]) {
   test.describe(`staff markers at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 } });
@@ -198,6 +209,13 @@ for (const width of [320, 390, 520]) {
         expect(await page.evaluate(COLLISION)).toEqual([]);
       });
     }
+    // The lowest notes the app can set: alto, "Always my do" on a low do, so low la hangs on ledger lines.
+    test("summary, notes far below the staff: no marker touches a line or a notehead", async ({ page }) => {
+      await openApp(page);
+      await showSummary(page, "treble", 55, ["helped", "skipped", "helped", "unaided", "unaided", "unaided", "unaided", "skipped"]);
+      expect(await page.evaluate(COLLISION)).toEqual([]);
+      expect(await page.evaluate(HEAD_COLLISION)).toEqual([]);
+    });
     test("exercise staff: no marker touches a line", async ({ page }) => {
       await openApp(page);
       await showExercise(page, { staff: true });

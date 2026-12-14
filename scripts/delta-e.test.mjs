@@ -22,3 +22,8 @@ test("black and white are far apart and a colour is zero from itself", () => {
 test("both themes expose every state colour", () => {
   for (const t of Object.values(themeColours())) for (const k of ["ok", "help", "skip", "cur", "warn"]) assert.match(t[k], /^#[0-9a-f]{6}$/i);
 });
+
+test("a three-digit colour is read, not replaced by the light theme's", () => {
+  const css = ":root { --skip:#a0a0a0; --ok:#19665c; } @media (prefers-color-scheme: dark) { :root { --skip:#666; } }";
+  assert.deepEqual(themeColours(css).dark, { skip: "#666666", ok: "#19665c" });
+});

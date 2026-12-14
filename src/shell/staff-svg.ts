@@ -10,7 +10,8 @@ import type { HeadFill } from "../core/shapes.ts";
 export interface SvgOptions {
   /** Pixels per staff space. */
   sp: number;
-  /** Staff spaces above the top line and below the bottom line (room for ledger lines and stems). */
+  /** Staff spaces above the top line and below the bottom line (room for ledger lines and stems).
+   *  The bottom grows if the notes hang lower than that, so markers always have their own row. */
   padTop?: number;
   padBottom?: number;
   /** Extra class names for note i (e.g. "cur", "done", "helped"). */
@@ -37,7 +38,14 @@ const MARK_GAP = 0.6;
 const MARK_CAP_PX = 9;
 
 export function staffSvg(layout: StaffLayout, o: SvgOptions): StaffSvg {
-  const sp = o.sp, padTop = o.padTop ?? 5, padBottom = o.padBottom ?? 5;
+  const sp = o.sp, padTop = o.padTop ?? 5;
+  // The lowest thing drawn in each system (staff, ledger lines, stems, heads), in staff spaces.
+  const lowest = layout.systems.map((sys, s) => Math.max(4, ...sys.lines.map((l) => Math.max(l.y1, l.y2)),
+    ...layout.anchors.filter((a) => a.system === s).map((a) => a.y + HEAD_HALF_H)));
+  // Room for the marker row under the lowest of them. Taken whether or not a note has a marker
+  // yet, so the staff doesn't change height when one appears.
+  const markRoom = o.classOf ? Math.max(...lowest) - 4 + MARK_GAP + (MARK_CAP_PX + 1) / sp : 0;
+  const padBottom = Math.max(o.padBottom ?? 5, markRoom);
   const sysH = padTop + 4 + padBottom;
   const width = Math.max(...layout.systems.map((s) => s.width)) * sp + 2;
   const height = sysH * layout.systems.length * sp;
@@ -62,8 +70,7 @@ export function staffSvg(layout: StaffLayout, o: SvgOptions): StaffSvg {
     // Second cue besides colour (SW-54): a letter under helped and skipped notes. The letters sit
     // in one row below everything drawn in the system (staff, ledger lines, stems, heads), so no
     // line can run through one (SW-147: at the old fixed offset below the head they did).
-    const below = Math.max(4, ...sys.lines.map((l) => Math.max(l.y1, l.y2)), ...layout.anchors.filter((a) => a.system === s).map((a) => a.y + HEAD_HALF_H));
-    const markY = Math.min(Y(below, s) + MARK_GAP * sp + MARK_CAP_PX, (s + 1) * sysH * sp - 1);
+    const markY = Y(lowest[s], s) + MARK_GAP * sp + MARK_CAP_PX;
     layout.anchors.forEach((a, i) => {
       if (a.system !== s) return;
       const c = o.classOf?.(i) ?? "";

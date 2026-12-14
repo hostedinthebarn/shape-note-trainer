@@ -19,7 +19,6 @@ const M = {
 export const MODES = ["none", "protanopia", "deuteranopia", "tritanopia", "achromatopsia"];
 
 const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const fromLin = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
 const parse = (hex) => [1, 3, 5].map((i) => toLin(parseInt(hex.slice(i, i + 2), 16) / 255));
 
 export function simulate(rgbLin, mode) {
@@ -45,7 +44,8 @@ export const distance = (hexA, hexB, mode) => deltaE(lab(simulate(parse(hexA), m
 
 /** The custom properties of both themes, read from the practice page's CSS. */
 export function themeColours(html = readFileSync(fileURLToPath(new URL("../static/practice/index.html", import.meta.url)), "utf8")) {
-  const grab = (block) => Object.fromEntries([...block.matchAll(/--([a-z]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+  const grab = (block) => Object.fromEntries([...block.matchAll(/--([a-z]+):\s*(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\b/g)]
+    .map((m) => [m[1], m[2].length === 4 ? m[2].replace(/[0-9a-fA-F]/g, "$&$&") : m[2]]));
   const light = html.match(/:root\s*\{([^}]*)\}/);
   const dark = html.match(/prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/);
   if (!light || !dark) throw new Error("delta-e: could not find the two :root blocks in static/practice/index.html");

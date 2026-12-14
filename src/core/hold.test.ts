@@ -91,7 +91,7 @@ test("recentMedian: voiced readings newer than now - 200, or null", () => {
 });
 
 test("pure: holdReading never changes its input", () => {
-  const deepFreeze = (o: any): any => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); for (const k of Object.keys(o)) deepFreeze(o[k]); } return o; };
+  const deepFreeze = <T,>(o: T): T => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); for (const k of Object.keys(o) as (keyof T)[]) deepFreeze(o[k]); } return o; };
   let h = newHold();
   for (const [t, e] of [...steady(0, 0, 400), ...steady(null, 410, 450), ...steady(80, 460, 700)]) {
     const copy = structuredClone(h);

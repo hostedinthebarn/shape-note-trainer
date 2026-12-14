@@ -10,7 +10,7 @@ onmessage = (e: MessageEvent) => {
   if (!e.data.port) return;
   (e.data.port as MessagePort).onmessage = ({ data }) => {
     const { w, frame, sr } = data as { w: Float32Array; frame: number; sr: number };
-    let r = null;
+    let r: ReturnType<typeof detectPitch>;
     try { r = detectPitch(w, sr, gate); } catch { r = null; }
     postMessage({ t: (frame / sr) * 1000, hz: r ? r.hz : null, clarity: r ? r.clarity : 0 });
   };
