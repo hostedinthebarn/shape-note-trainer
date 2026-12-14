@@ -17,7 +17,8 @@ Sight-read 7-shape (Aikin) notation by singing into your phone. The app gives yo
   - `src/shell/` is the browser side: audio, screens and storage.
   - `static/` holds the hand-written static files.
 - **Build:** `npm run build` (or `node --no-warnings build.mjs`). It strips types into `public/js/`, copies the `STATIC` allowlist, rejects any other file type and aborts on secret patterns. **Only `public/` is ever deployed.**
-- **Tests:** `npm test` (`node --test`, Node ≥ 23.6). There are no dependencies.
+- **Tests:** `npm test` (`node --test`, Node ≥ 23.6). There are no runtime dependencies.
+- **Colour-vision checks:** `npm run test:colour` prints the ΔE between the state colours under colour-blindness simulation. `npm run test:e2e` (one worker, needs Google Chrome) drives the built app under Chrome's vision-deficiency emulation, light and dark, and checks every note state has a cue besides colour and that the staff markers clear the staff lines. Screenshots go to `test-results/` (git-ignored). Not in CI yet.
 - **Prototypes:** the throwaway branches `prototype/sw37-singing` and `prototype/sw38-screens`.
 
 ## Deploy
